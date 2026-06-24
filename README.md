@@ -2,8 +2,6 @@
 
 A fast, free, privacy-friendly **BRRR** (Buy · Rehab · Rent · Refinance · Repeat) real estate deal calculator. Estimate cash left in deal, monthly cash flow, and cash-on-cash return — instantly, in the browser.
 
-No backend, no build step. Pure static HTML/CSS/JS.
-
 ## Structure
 
 ```
