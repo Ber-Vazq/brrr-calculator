@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRRR Calculator — Buy · Rehab · Rent · Refinance · Repeat</title>
+  <meta name="description" content="A fast, free BRRR deal calculator. Estimate cash left in deal, monthly cash flow, and cash-on-cash return for buy-rehab-rent-refinance-repeat real estate deals." />
+
+  <!-- Fonts: General Sans (UI) + Clash Display (headings) -->
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&f[]=clash-display@500,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- ============================================================
+       ANALYTICS — Plausible (privacy-friendly, cookieless)
+       Replace data-domain with your real domain when deploying.
+       Custom events fire from brrr.js via window.plausible(...).
+       ============================================================ -->
+  <script defer data-domain="brrr-calculator.example.com"
+          src="https://plausible.io/js/script.tagged-events.js"></script>
+  <script>
+    // Queue stub so calls before the script loads (or if blocked) don't throw.
+    window.plausible = window.plausible || function () {
+      (window.plausible.q = window.plausible.q || []).push(arguments);
+    };
+  </script>
+</head>
+<body>
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+  <header class="header">
+    <div class="header-brand">
+      <svg class="header-logo" viewBox="0 0 36 36" fill="none" aria-label="BRRR Calculator logo">
+        <rect width="36" height="36" rx="8" fill="currentColor" opacity="0.12"/>
+        <path d="M8 20 L18 11 L28 20 L28 29 L8 29 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>
+        <rect x="14" y="22" width="8" height="7" rx="1" fill="currentColor" opacity="0.5"/>
+        <path d="M18 7 L18 4 M18 4 L15.5 6.5 M18 4 L20.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="header-title">BRRR Calculator</div>
+        <div class="header-subtitle">Buy · Rehab · Rent · Refinance · Repeat</div>
+      </div>
+    </div>
+
+    <button class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle dark / light mode">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="hero-eyebrow">Real Estate Deal Analyzer</span>
+      <h1 class="hero-title">Will your BRRR deal pull all your cash back out?</h1>
+      <p class="hero-lede">
+        Enter your purchase, rehab, rent, and refinance numbers below. We'll instantly
+        estimate your <strong>cash left in deal</strong>, <strong>monthly cash flow</strong>,
+        and <strong>cash-on-cash return</strong> so you can decide if the deal is worth pursuing.
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-value">4 steps</span>
+          <span class="hero-stat-label">Buy · Rehab · Rent · Refi</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value">10 formulas</span>
+          <span class="hero-stat-label">Transparent math</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value">Instant</span>
+          <span class="hero-stat-label">Recalculates as you type</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MAIN — Left = Form (4 step cards) | Right = Results
+       ============================================================ -->
+  <main>
+    <div class="page-wrapper">
+      <div class="main-grid">
+
+        <!-- LEFT COLUMN: INPUT FORM -->
+        <form class="inputs-column" id="brrr-form" novalidate>
+
+          <!-- STEP 1: PURCHASE -->
+          <div class="section-card">
+            <div class="section-heading">
+              <div class="section-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="7" cy="7" r="4"/><path d="M10.47 10.47 21 21M16 16l3-3"/>
+                </svg>
+              </div>
+              <span class="section-title">Purchase</span>
+              <span class="section-step">Step 1 of 4</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="purchase-price">Purchase Price</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="purchase-price" type="number" min="0" step="1000" value="150000" placeholder="150000" aria-describedby="purchase-price-hint"/>
+                </div>
+                <span class="field-hint" id="purchase-price-hint">The price you pay to buy the property.</span>
+                <span class="field-error" id="purchase-price-error">Must be a positive number.</span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="closing-costs">Closing Costs</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="closing-costs" type="number" min="0" step="500" value="5000" placeholder="5000" aria-describedby="closing-costs-hint"/>
+                </div>
+                <span class="field-hint" id="closing-costs-hint">Buyer's costs: title, attorney, inspections, etc.</span>
+                <span class="field-error" id="closing-costs-error">Must be 0 or more.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: REHAB -->
+          <div class="section-card">
+            <div class="section-heading">
+              <div class="section-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+              </div>
+              <span class="section-title">Rehab</span>
+              <span class="section-step">Step 2 of 4</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="rehab-budget">Rehab Budget</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="rehab-budget" type="number" min="0" step="1000" value="30000" placeholder="30000" aria-describedby="rehab-budget-hint"/>
+                </div>
+                <span class="field-hint" id="rehab-budget-hint">Total planned renovation cost.</span>
+                <span class="field-error" id="rehab-budget-error">Must be 0 or more.</span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="holding-costs">Holding Costs</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="holding-costs" type="number" min="0" step="500" value="4000" placeholder="4000" aria-describedby="holding-costs-hint"/>
+                </div>
+                <span class="field-hint" id="holding-costs-hint">Taxes, insurance, utilities while rehabbing.</span>
+                <span class="field-error" id="holding-costs-error">Must be 0 or more.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: RENT & EXPENSES -->
+          <div class="section-card">
+            <div class="section-heading">
+              <div class="section-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+              </div>
+              <span class="section-title">Rent &amp; Expenses</span>
+              <span class="section-step">Step 3 of 4</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="monthly-rent">Monthly Rent</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="monthly-rent" type="number" min="0" step="50" value="1800" placeholder="1800" aria-describedby="monthly-rent-hint"/>
+                </div>
+                <span class="field-hint" id="monthly-rent-hint">Expected gross rent after rehab is done.</span>
+                <span class="field-error" id="monthly-rent-error">Must be a positive number.</span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="vacancy-rate">Vacancy Rate</label>
+                <div class="input-wrapper">
+                  <input class="field-input has-suffix" id="vacancy-rate" type="number" min="0" max="100" step="1" value="5" placeholder="5" aria-describedby="vacancy-rate-hint"/>
+                  <span class="input-suffix" aria-hidden="true">%</span>
+                </div>
+                <span class="field-hint" id="vacancy-rate-hint">% of the year you expect the unit to be empty.</span>
+                <span class="field-error" id="vacancy-rate-error">Must be between 0 and 100.</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="mgmt-cost">Monthly Management</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="mgmt-cost" type="number" min="0" step="10" value="180" placeholder="180" aria-describedby="mgmt-cost-hint"/>
+                </div>
+                <span class="field-hint" id="mgmt-cost-hint">Property management fee (often ~10% of rent).</span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="monthly-taxes">Monthly Taxes</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="monthly-taxes" type="number" min="0" step="10" value="150" placeholder="150" aria-describedby="monthly-taxes-hint"/>
+                </div>
+                <span class="field-hint" id="monthly-taxes-hint">Annual property tax ÷ 12.</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="monthly-insurance">Monthly Insurance</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="monthly-insurance" type="number" min="0" step="10" value="100" placeholder="100" aria-describedby="monthly-insurance-hint"/>
+                </div>
+                <span class="field-hint" id="monthly-insurance-hint">Annual landlord insurance ÷ 12.</span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="maintenance">Maintenance Reserve</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="maintenance" type="number" min="0" step="10" value="100" placeholder="100" aria-describedby="maintenance-hint"/>
+                </div>
+                <span class="field-hint" id="maintenance-hint">Monthly savings for repairs and capex.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: REFINANCE -->
+          <div class="section-card">
+            <div class="section-heading">
+              <div class="section-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2M12 12v4M10 14h4"/>
+                </svg>
+              </div>
+              <span class="section-title">Refinance</span>
+              <span class="section-step">Step 4 of 4</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="arv">After Repair Value (ARV)</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="arv" type="number" min="0" step="5000" value="240000" placeholder="240000" aria-describedby="arv-hint"/>
+                </div>
+                <span class="field-hint" id="arv-hint">What the property is worth after renovations.</span>
+                <span class="field-error" id="arv-error">Must be a positive number.</span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="refi-ltv">Refinance LTV</label>
+                <div class="input-wrapper">
+                  <input class="field-input has-suffix" id="refi-ltv" type="number" min="0" max="100" step="1" value="75" placeholder="75" aria-describedby="refi-ltv-hint"/>
+                  <span class="input-suffix" aria-hidden="true">%</span>
+                </div>
+                <span class="field-hint" id="refi-ltv-hint">Loan-to-value ratio the lender allows (usually 70–80%).</span>
+                <span class="field-error" id="refi-ltv-error">Must be between 0 and 100.</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="refi-closing">Refi Closing Costs</label>
+                <div class="input-wrapper">
+                  <span class="input-prefix" aria-hidden="true">$</span>
+                  <input class="field-input has-prefix" id="refi-closing" type="number" min="0" step="500" value="4000" placeholder="4000" aria-describedby="refi-closing-hint"/>
+                </div>
+                <span class="field-hint" id="refi-closing-hint">Costs paid when you refinance the property.</span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="interest-rate">Interest Rate</label>
+                <div class="input-wrapper">
+                  <input class="field-input has-suffix" id="interest-rate" type="number" min="0.01" max="30" step="0.1" value="7.5" placeholder="7.5" aria-describedby="interest-rate-hint"/>
+                  <span class="input-suffix" aria-hidden="true">%</span>
+                </div>
+                <span class="field-hint" id="interest-rate-hint">Annual interest rate on the refinance loan.</span>
+                <span class="field-error" id="interest-rate-error">Must be greater than 0.</span>
+              </div>
+            </div>
+
+            <div class="field-row full">
+              <div class="field">
+                <label class="field-label" for="loan-term">Loan Term</label>
+                <div class="input-wrapper input-wrapper-inline">
+                  <input class="field-input field-input-narrow" id="loan-term" type="number" min="1" max="50" step="1" value="30" placeholder="30" aria-describedby="loan-term-hint"/>
+                  <span class="input-unit">years</span>
+                </div>
+                <span class="field-hint" id="loan-term-hint">Length of the refinance loan (typically 30 years).</span>
+                <span class="field-error" id="loan-term-error">Must be at least 1 year.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <div class="actions-row">
+            <button class="btn btn-primary" id="btn-calculate" type="submit"
+                    data-analytics-event="Calculate Deal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/>
+                <line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/>
+                <line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/>
+                <line x1="8" y1="18" x2="10" y2="18"/><line x1="14" y1="18" x2="16" y2="18"/>
+              </svg>
+              Calculate
+            </button>
+
+            <button class="btn btn-ghost" id="btn-reset" type="button"
+                    data-analytics-event="Reset Form">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              Reset
+            </button>
+          </div>
+
+        </form>
+        <!-- END LEFT COLUMN -->
+
+
+        <!-- RIGHT COLUMN: RESULTS PANEL -->
+        <aside class="results-panel" aria-label="Calculation Results">
+          <div class="results-card">
+
+            <div class="results-heading">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              Deal Summary
+            </div>
+
+            <!-- Hero stat: Cash Left In Deal -->
+            <div class="result-hero">
+              <span class="result-hero-label">Cash Left In Deal</span>
+              <span class="result-hero-value" id="r-cash-left">$0</span>
+              <span class="result-hero-badge badge-success" id="r-pull-badge">✓ Fully pulled out</span>
+            </div>
+
+            <div class="result-item">
+              <span class="result-label">Total initial cash invested</span>
+              <span class="result-value" id="r-total-cash">—</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Refinance loan amount</span>
+              <span class="result-value" id="r-refi-loan">—</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Net refi proceeds (after costs)</span>
+              <span class="result-value" id="r-refi-proceeds">—</span>
+            </div>
+
+            <div class="result-divider"></div>
+
+            <div class="result-item">
+              <span class="result-label">Effective monthly rent</span>
+              <span class="result-value" id="r-eff-rent">—</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Monthly operating expenses</span>
+              <span class="result-value" id="r-op-expenses">—</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Monthly mortgage payment</span>
+              <span class="result-value" id="r-mortgage">—</span>
+            </div>
+
+            <div class="result-divider"></div>
+
+            <div class="result-item">
+              <span class="result-label">Monthly cash flow</span>
+              <span class="result-value" id="r-monthly-cf">—</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Annual cash flow</span>
+              <span class="result-value" id="r-annual-cf">—</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Cash-on-cash return</span>
+              <span class="result-value" id="r-coc">—</span>
+            </div>
+
+          </div>
+
+          <!-- RESOURCES BOX -->
+          <div class="resources-card">
+            <div class="resources-heading">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              </svg>
+              Resources
+            </div>
+            <p class="resources-lede">Learn the BRRR strategy and sanity-check your numbers.</p>
+            <ul class="resources-list">
+              <li>
+                <a href="https://www.biggerpockets.com/blog/brrrr-strategy" target="_blank" rel="noopener noreferrer"
+                   data-analytics-event="Resource Click">
+                  BiggerPockets — The BRRRR Method explained
+                </a>
+              </li>
+              <li>
+                <a href="https://www.investopedia.com/terms/c/cashoncashreturn.asp" target="_blank" rel="noopener noreferrer"
+                   data-analytics-event="Resource Click">
+                  Investopedia — Cash-on-Cash Return
+                </a>
+              </li>
+              <li>
+                <a href="https://www.investopedia.com/terms/l/loantovalue.asp" target="_blank" rel="noopener noreferrer"
+                   data-analytics-event="Resource Click">
+                  Investopedia — Loan-to-Value (LTV) ratio
+                </a>
+              </li>
+              <li>
+                <a href="https://www.consumerfinance.gov/owning-a-home/" target="_blank" rel="noopener noreferrer"
+                   data-analytics-event="Resource Click">
+                  CFPB — Owning a Home (mortgage basics)
+                </a>
+              </li>
+            </ul>
+            <p class="resources-disclaimer">
+              Estimates only — not financial advice. Verify all figures with your lender and accountant.
+            </p>
+          </div>
+        </aside>
+        <!-- END RIGHT COLUMN -->
+
+      </div>
+    </div>
+
+    <!-- FORMULA GLOSSARY FOOTER -->
+    <footer class="footer">
+      <div class="footer-title">How the formulas work</div>
+      <p class="footer-lede">
+        Each result is computed in order, using the outputs of earlier steps as inputs.
+        Read these top-to-bottom to follow the full calculation chain.
+      </p>
+      <div class="formula-list">
+
+        <div class="formula-card">
+          <div class="formula-name">① Total Initial Cash</div>
+          <code class="formula-expr">Purchase + Closing + Rehab + Holding</code>
+          <div class="formula-desc">Everything you spend before the refinance. This is the amount you need to "recoup" from the refi.</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">② Vacancy Loss</div>
+          <code class="formula-expr">Monthly Rent × (Vacancy Rate / 100)</code>
+          <div class="formula-desc">Dollars lost when the unit sits empty. A 5% vacancy on $1,800 rent = $90 lost per month.</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">③ Effective Rent</div>
+          <code class="formula-expr">Monthly Rent − Vacancy Loss</code>
+          <div class="formula-desc">The rent you realistically collect, accounting for empty periods.</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">④ Operating Expenses</div>
+          <code class="formula-expr">Mgmt + Taxes + Insurance + Maintenance</code>
+          <div class="formula-desc">All monthly costs that aren't the mortgage. Subtracted from effective rent to find income before debt.</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">⑤ Refi Loan Amount</div>
+          <code class="formula-expr">ARV × (LTV / 100)</code>
+          <div class="formula-desc">The maximum loan the lender will give. At 75% LTV on a $240K ARV = $180,000 loan.</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">⑥ Net Refi Proceeds</div>
+          <code class="formula-expr">Refi Loan − Refi Closing Costs</code>
+          <div class="formula-desc">What you actually receive in your hand after paying refinance costs.</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">⑦ Cash Left In Deal</div>
+          <code class="formula-expr">Total Initial Cash − Net Refi Proceeds</code>
+          <div class="formula-desc">If this is $0 or negative, you "fully pulled out" — the refi covered everything you put in.</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">⑧ Monthly Mortgage</div>
+          <code class="formula-expr">P × r(1+r)ⁿ / ((1+r)ⁿ - 1)</code>
+          <div class="formula-desc">Standard amortization formula. P = loan, r = monthly rate (annual ÷ 12 ÷ 100), n = months (years × 12).</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">⑨ Monthly Cash Flow</div>
+          <code class="formula-expr">Effective Rent − OpEx − Mortgage</code>
+          <div class="formula-desc">What lands in your pocket each month after all expenses. Positive = profit, negative = loss.</div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-name">⑩ Cash-on-Cash Return</div>
+          <code class="formula-expr">(Annual Cash Flow / Cash Left In Deal) × 100</code>
+          <div class="formula-desc">Your annual yield on the money still tied up. If cash left = $0, this is undefined (infinite leverage).</div>
+        </div>
+
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Logic -->
+  <script src="brrr.js" defer></script>
+
+</body>
+</html>
