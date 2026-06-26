@@ -81,7 +81,7 @@ brrr-calculator/
 ├── README.md              # Short project overview
 ├── DEVELOPMENT.md         # ← you are here
 ├── DEPLOY_VERCEL.md       # Step-by-step Vercel deployment guide
-├── ANALYTICS_AND_ADS.md   # Plausible / GA4 / AdSense setup guide
+├── ANALYTICS_AND_ADS.md   # Google Tag Manager / GA4 / AdSense setup guide
 ├── LICENSE
 ├── .gitignore
 └── public/                # ← THE ACTUAL WEBSITE (this folder is what gets hosted)
@@ -166,7 +166,7 @@ write any files itself. Think of it as the component library. Key pieces:
   external requests).
 - **`head(title, desc, root)`** — returns the `<!DOCTYPE>` + `<head>` block: meta tags,
   font `<link>`s (Clash Display + Satoshi via Fontshare, Geist Mono via Google Fonts),
-  the stylesheet link, and the Plausible analytics snippet.
+  the stylesheet link, and the Google Tag Manager snippet (container `GTM-P9RGF3Z9`).
 - **`header(active, subtitle, root)`** — the sticky top nav. `active` is the slug of the
   current page (or `None` for the hub) so the right link gets highlighted.
 - **`mobile_nav(active, root)`** — the slide-down menu shown on small screens.
@@ -230,7 +230,7 @@ write a new calculator without touching `site.js`.
 | `REI.fmtDollar2(n)` | Formats as `$1,234.56` (two cents). |
 | `REI.fmtPct(n)` | Formats as `6.87%`. |
 | `REI.setResult(id, text, cls)` | Writes `text` into the element with `id` and applies a result class (`positive` / `negative` / `neutral`) for coloring. |
-| `REI.track(event)` | Fires an analytics event (Plausible-compatible). |
+| `REI.track(event, props)` | Pushes an event onto the GTM `dataLayer` (read by GA4 via GTM). |
 
 ### What else site.js does automatically
 
@@ -406,13 +406,14 @@ relevant helper in `build_site.py` and rebuild. Full AdSense walkthrough is in
 
 ## 11. Analytics & affiliate tracking
 
-- **Traffic analytics** are pre-wired via a Plausible snippet in `head()`
-  (`build_site.py`). It currently points at the placeholder domain
-  `rei-toolkit.example.com` — **change this to your real domain before launch.** You can
-  swap it for Google Analytics 4 instead; see **ANALYTICS_AND_ADS.md**.
+- **Traffic analytics** are pre-wired via a **Google Tag Manager** snippet in `head()`
+  (`build_site.py`), using container `GTM-P9RGF3Z9`. The GTM loader sits high in `<head>`
+  and a `<noscript>` iframe fallback sits right after `<body>`. Configure GA4 (and any
+  other tags) inside the GTM container — no code change needed; see **ANALYTICS_AND_ADS.md**.
 - **Event tracking:** interactive elements carry `data-analytics-event="…"` attributes
-  (hub clicks, affiliate clicks, cross-tool clicks). The `REI.track()` helper and
-  Plausible's tagged-events script pick these up.
+  (hub clicks, affiliate clicks, cross-tool clicks). The `REI.track(event, props)` helper
+  pushes a normalized `{ event, ...props }` object onto `window.dataLayer`, which GTM reads
+  to fire GA4 (or other) tags via Custom Event triggers.
 - **Affiliate compliance:** every affiliate link uses `rel="sponsored noopener"` and
   every page carries an FTC disclaimer (in each Resources box and the footer). Keep these
   when adding links.

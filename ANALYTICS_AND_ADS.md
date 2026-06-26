@@ -3,7 +3,9 @@
 This guide covers the two money-and-measurement layers of the REI Toolkit:
 
 1. **Traffic analytics** — knowing how many people visit, where they come from, and what
-   they click. Two paths: **Plausible** (already wired in) or **Google Analytics 4**.
+   they click. The site ships with **Google Tag Manager** (GTM) already wired in; you
+   configure **Google Analytics 4** (and any future tags) inside the GTM container — no
+   more code changes needed.
 2. **Display ads** — earning revenue from the ad slots, primarily via **Google AdSense**
    (with notes on alternatives).
 
@@ -18,66 +20,59 @@ into the site.
 
 ## Part 1 — Traffic analytics
 
-You only need **one** analytics tool. The site ships with Plausible pre-wired; GA4 is the
-free Google alternative.
+The site ships with **Google Tag Manager (GTM)** already installed, using your container
+ID **`GTM-P9RGF3Z9`**. GTM is a free "tag container": you load it once on the site (done),
+and then add/manage every measurement tag (GA4, AdSense conversions, Meta Pixel, etc.)
+from the GTM web dashboard — **without ever touching the code again.**
 
-### Option A — Plausible (already installed)
+### What's already wired in the code
 
-Plausible is a lightweight, privacy-friendly analytics tool (paid, ~$9/mo for small
-sites, with a free trial). The script is **already in the site** — it just points at a
-placeholder domain.
+- The **GTM loader snippet** sits as high as possible in `<head>` (emitted by `head()` in
+  `build_site.py`).
+- The **`<noscript>` fallback iframe** sits immediately after `<body>`.
+- `REI.track(eventName, props)` in `public/assets/site.js` pushes a normalized event onto
+  `window.dataLayer`, e.g. `{ event: "affiliate_click", tool: "brrrr" }`. The site already
+  tags interactive elements with `data-analytics-event="…"` (hub clicks, affiliate clicks,
+  cross-tool clicks), and those flow into the dataLayer for you to pick up as triggers.
 
-**It is currently set to the placeholder `rei-toolkit.example.com`.** To make it work:
+You do **not** need to edit code to turn analytics on. Everything below happens in the
+Google dashboards.
 
-1. **Create an account** at <https://plausible.io> and start a site.
-2. **Enter your real domain** (e.g. `reitoolkit.com`) when Plausible asks for it. Use the
-   bare domain, no `https://` and no `www`.
-3. **Update the snippet.** In `build_site.py`, find this line inside `head()`:
-   ```html
-   <script defer data-domain="rei-toolkit.example.com" src="https://plausible.io/js/script.tagged-events.js"></script>
-   ```
-   Change `data-domain` to **your real domain**.
-4. **Rebuild and deploy:**
-   ```bash
-   python3 build_pages.py
-   git add -A && git commit -m "Point analytics at real domain" && git push
-   ```
-5. **Verify.** Visit your live site, then check the Plausible dashboard — your visit
-   should appear within a minute.
+### Step 1 — Create a GA4 property
 
-**Why the `tagged-events` script?** It enables custom event tracking. The site already
-tags interactive elements with `data-analytics-event="…"` (hub clicks, affiliate clicks,
-cross-tool clicks). Plausible automatically records these as goals — no extra code. You
-can also fire events from JS via the `REI.track('Event Name')` helper.
+1. Go to <https://analytics.google.com> → **Admin** → **Create Property**.
+2. Add a **Web** data stream for your domain (`reitoolkit.net`). Google gives you a
+   **Measurement ID** that looks like `G-XXXXXXXXXX`. Copy it.
 
-### Option B — Google Analytics 4 (free)
+### Step 2 — Add GA4 to your GTM container
 
-If you'd rather use Google's free analytics:
+1. Go to <https://tagmanager.google.com> and open container **`GTM-P9RGF3Z9`**.
+2. **Tags → New → Tag Configuration → Google Analytics: GA4 Configuration.**
+3. Paste your **Measurement ID** (`G-XXXXXXXXXX`).
+4. **Triggering → All Pages.** Save.
+5. Click **Submit** (top right) to publish the container. GA4 pageviews now flow in.
 
-1. **Create a GA4 property** at <https://analytics.google.com> → Admin → Create Property.
-   Add a **Web** data stream for your domain. Google gives you a **Measurement ID** that
-   looks like `G-XXXXXXXXXX`.
-2. **Swap the snippet.** In `build_site.py` `head()`, **replace** the two Plausible lines
-   with the GA4 tag (use your real ID):
-   ```html
-   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-   <script>
-     window.dataLayer = window.dataLayer || [];
-     function gtag(){{dataLayer.push(arguments);}}
-     gtag('js', new Date());
-     gtag('config', 'G-XXXXXXXXXX');
-   </script>
-   ```
-   > Note: because this is a Python f-string, the `{{` and `}}` are **required** to emit
-   > literal `{` and `}`. (The `head()` function is an f-string.)
-3. **(Optional) wire custom events** to GA4 by editing `REI.track()` in
-   `public/assets/site.js` to call `gtag('event', name)`.
-4. **Rebuild and deploy** (same commands as above), then verify in GA4's **Realtime**
-   report.
+### Step 3 — (Optional) capture custom click events in GA4
 
-> **Don't run both** Plausible and GA4 unless you have a reason to — pick one to keep the
-> page light.
+The site already pushes events like `affiliate_click`, `hub_click`, and `cross_tool_click`
+to the dataLayer. To send them to GA4:
 
+1. In GTM, create a **Custom Event** trigger whose event name matches (e.g.
+   `affiliate_click`).
+2. Create a **GA4 Event** tag, give it an event name, attach the trigger, and (optionally)
+   map dataLayer values like `tool` to event parameters using **Data Layer Variables**.
+3. **Submit** to publish.
+
+Fire your own events anywhere in JS with `REI.track('My Event', { tool: 'flip' })`.
+
+### Step 4 — Verify
+
+Use GTM **Preview** mode (it opens your live site and shows every tag/event firing), then
+check GA4 → **Reports → Realtime**. Your visit should appear within a minute.
+
+> **Why GTM instead of hard-coding GA4?** With GTM you manage all future tags from a web
+> UI — no rebuilds, no code edits, no redeploys. Add Meta Pixel, conversion tracking, or a
+> new analytics tool later in minutes, all from one container.
 ---
 
 ## Part 2 — Display ads (Google AdSense)
@@ -204,7 +199,7 @@ in `build_pages.py`. Each link is a tuple `(text, href, rel, analytics_event)` �
 
 ## Quick reference — what to change before launch
 
-- [ ] Set the real domain in the Plausible snippet (or swap in GA4) — `build_site.py` `head()`.
+- [ ] Create your GA4 property and add it as a tag inside GTM container `GTM-P9RGF3Z9` (no code change needed) — see Part 1.
 - [ ] Deploy to a custom domain (DEPLOY_VERCEL.md) — required before applying to AdSense.
 - [ ] Add a Privacy Policy page (required for ad cookies) and link it in the footer.
 - [ ] Apply to AdSense; add the verification snippet; wait for approval.

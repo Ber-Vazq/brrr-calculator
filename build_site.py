@@ -59,10 +59,14 @@ def head(title, desc, root):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{root}assets/site.css" />
-  <script defer data-domain="rei-toolkit.example.com" src="https://plausible.io/js/script.tagged-events.js"></script>
-  <script>window.plausible = window.plausible || function () {{ (window.plausible.q = window.plausible.q || []).push(arguments); }};</script>
+  <!-- Google Tag Manager (manage your GA4 tag inside GTM container GTM-P9RGF3Z9) -->
+  <script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','GTM-P9RGF3Z9');</script>
+  <!-- End Google Tag Manager -->
 </head>
-<body>'''
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P9RGF3Z9" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->'''
 
 
 def header(active, subtitle, root):

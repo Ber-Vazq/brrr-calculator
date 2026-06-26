@@ -3,7 +3,7 @@
    Loaded on every page. Provides:
      • theme toggle (persisted to web storage where available)
      • mobile nav dropdown
-     • REI.track()  — analytics wrapper (Plausible-safe, GA4-ready)
+     • REI.track()  — analytics wrapper (pushes to GTM dataLayer; GA4 via GTM)
      • REI.fmtDollar / REI.fmtPct / REI.$ helpers reused by calculators
    Calculator-specific math lives in each tool's own .js file.
    ============================================================ */
@@ -63,14 +63,17 @@
     if (colorClass) el.classList.add(colorClass);
   };
 
-  /* ---------- Analytics (Plausible now, GA4-ready) ---------- */
+  /* ---------- Analytics (Google Tag Manager dataLayer; configure GA4 inside GTM) ---------- */
   REI.track = function (event, props) {
-    if (typeof window.plausible === 'function') {
-      window.plausible(event, props ? { props: props } : undefined);
+    var name = String(event).replace(/\s+/g, '_').toLowerCase();
+    window.dataLayer = window.dataLayer || [];
+    var payload = { event: name };
+    if (props) {
+      for (var k in props) {
+        if (Object.prototype.hasOwnProperty.call(props, k)) payload[k] = props[k];
+      }
     }
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', String(event).replace(/\s+/g, '_').toLowerCase(), props || {});
-    }
+    window.dataLayer.push(payload);
   };
 
   /* ---------- Theme ---------- */

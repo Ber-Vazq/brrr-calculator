@@ -90,12 +90,12 @@ Good for pushing without GitHub, or for testing a local build.
      apex and a `CNAME` to `cname.vercel-dns.com` for `www`.
 4. Wait for DNS to propagate (minutes to a few hours). Vercel auto-provisions HTTPS.
 
-### After you have a real domain — update analytics
+### After you have a real domain — turn on analytics
 
-The Plausible snippet in `build_site.py` (`head()`) is set to the placeholder
-`rei-toolkit.example.com`. Change `data-domain="rei-toolkit.example.com"` to your real
-domain, rebuild (`python3 build_pages.py`), commit, and push. See
-**ANALYTICS_AND_ADS.md** for details.
+Analytics is handled by **Google Tag Manager** (container `GTM-P9RGF3Z9`), already wired
+into every page — no code change is required. Just create a GA4 property and add it as a
+tag inside the GTM container, then publish the container. Full walkthrough in
+**ANALYTICS_AND_ADS.md** (Part 1).
 
 ---
 
