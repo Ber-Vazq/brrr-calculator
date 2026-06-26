@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rehab Cost Estimator — REI Toolkit</title>
+  <meta name="description" content="Free rehab cost estimator: room-by-room renovation budget with contingency buffer and cost per square foot." />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/site.css" />
+  <script defer data-domain="rei-toolkit.example.com" src="https://plausible.io/js/script.tagged-events.js"></script>
+  <script>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>
+</head>
+<body>
+  <header class="header">
+    <a class="header-brand" href="../" aria-label="REI Toolkit home">
+      <svg class="header-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="currentColor" opacity="0.12"/><path d="M9 22 L20 12 L31 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20.5 V30 H28 V20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 30 V24 H23 V30" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <div>
+        <div class="header-title">REI Toolkit</div>
+        <div class="header-subtitle">Rehab Cost Estimator</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Calculators">
+        <a href="../brrrr/">BRRRR</a>
+        <a href="../rental/">Cash Flow</a>
+        <a href="../flip/">Fix &amp; Flip</a>
+        <a href="../mortgage/">Mortgage</a>
+        <a href="../rehab/" aria-current="page">Rehab</a>
+      </nav>
+      <button class="theme-toggle" data-theme-toggle aria-label="Toggle dark / light mode" title="Toggle theme"></button>
+      <button class="nav-toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Calculators">
+    <a href="../">Home</a>
+    <a href="../brrrr/">BRRRR Calculator</a>
+    <a href="../rental/">Rental Cash Flow</a>
+    <a href="../flip/">Fix & Flip Calculator</a>
+    <a href="../mortgage/">Mortgage & Refi</a>
+    <a href="../rehab/" aria-current="page">Rehab Cost Estimator</a>
+  </nav>
+  <section class="hero">
+    <div class="content-wrapper hero-inner">
+      <span class="section-eyebrow">Renovation budget builder</span>
+      <h1>How much will this<br>rehab really cost?</h1>
+      <p class="hero-lede">Enter your costs by area below. We total them, add a <strong>contingency buffer</strong>, and show your <strong>cost per square foot</strong> — a number you can drop straight into your deal analysis.</p>
+      <div class="hero-stats">
+        <div><div class="hero-stat-num">4 areas</div><div class="hero-stat-label">Exterior → Interior</div></div>
+        <div><div class="hero-stat-num">Contingency</div><div class="hero-stat-label">Buffer built in</div></div>
+        <div><div class="hero-stat-num">Instant</div><div class="hero-stat-label">Totals as you type</div></div>
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="content-wrapper"><div class="calc-layout">
+    <form id="calc-form" class="card calc-input-col" novalidate>
+      <div class="field-card">
+        <div class="panel-head"><div class="panel-title"><span class="panel-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Exterior</div><span class="result-value" id="rh-r-g0">—</span></div>
+        <div class="field-grid">
+      <div class="field">
+        <label for="rh-roof">Roof</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-roof" value="6000" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-siding">Siding / paint</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-siding" value="4000" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-windows">Windows &amp; doors</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-windows" value="3500" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-landscape">Landscaping</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-landscape" value="1500" inputmode="decimal" /></div>
+      </div>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="panel-head"><div class="panel-title"><span class="panel-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.3L3 18v3h3l6.4-6.3a4 4 0 0 0 5.3-5.4l-2.6 2.6-2.1-2.1z"/></svg></span>Kitchen &amp; baths</div><span class="result-value" id="rh-r-g1">—</span></div>
+        <div class="field-grid">
+      <div class="field">
+        <label for="rh-kitchen">Kitchen remodel</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-kitchen" value="12000" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-bath">Bathroom(s)</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-bath" value="7000" inputmode="decimal" /></div>
+      </div>
+      <div class="field full">
+        <label for="rh-appliances">Appliances</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-appliances" value="2500" inputmode="decimal" /></div>
+      </div>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="panel-head"><div class="panel-title"><span class="panel-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></svg></span>Systems</div><span class="result-value" id="rh-r-g2">—</span></div>
+        <div class="field-grid">
+      <div class="field">
+        <label for="rh-hvac">HVAC</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-hvac" value="5000" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-electrical">Electrical</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-electrical" value="3000" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-plumbing">Plumbing</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-plumbing" value="3000" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-water">Water heater</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-water" value="1200" inputmode="decimal" /></div>
+      </div>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="panel-head"><div class="panel-title"><span class="panel-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 3 5-7"/></svg></span>Interior</div><span class="result-value" id="rh-r-g3">—</span></div>
+        <div class="field-grid">
+      <div class="field">
+        <label for="rh-flooring">Flooring</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-flooring" value="5000" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-paint">Interior paint</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-paint" value="2500" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-drywall">Drywall / trim</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-drywall" value="2000" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <label for="rh-misc">Misc / punch list</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="rh-misc" value="1500" inputmode="decimal" /></div>
+      </div>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="panel-head"><div class="panel-title"><span class="panel-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5C10.5 7.5 9.5 8.4 9.5 9.6c0 2.6 5 1.4 5 4 0 1.2-1 2.1-2.5 2.1A2.7 2.7 0 0 1 9.5 14"/><path d="M12 6v1.5M12 16v1.5"/></svg></span>Adjustments</div></div>
+        <div class="field-grid">
+      <div class="field">
+        <label for="rh-contingency">Contingency buffer</label>
+        <div class="input-wrap has-suffix"><input type="number" id="rh-contingency" value="15" inputmode="decimal" /><span class="input-suffix">%</span></div>
+        <span class="field-hint">Padding for surprises (10–20% typical).</span>
+      </div>
+      <div class="field">
+        <label for="rh-sqft">Property size</label>
+        <div class="input-wrap has-suffix"><input type="number" id="rh-sqft" value="1500" inputmode="decimal" /><span class="input-suffix">sqft</span></div>
+        <span class="field-hint">Used to show cost per sq ft.</span>
+      </div>
+        </div>
+      </div>
+      <div class="calc-actions">
+        <button type="submit" class="btn btn-primary btn-block">Recalculate</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset">Reset</button>
+      </div>
+    </form>
+    <div class="calc-summary-col">
+      <div class="card summary">
+        <div class="summary-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.3L3 18v3h3l6.4-6.3a4 4 0 0 0 5.3-5.4l-2.6 2.6-2.1-2.1z"/></svg> Rehab summary</div>
+        <div class="result-hero">
+          <div class="result-hero-label">Total rehab budget</div>
+          <div class="result-hero-value" id="rh-r-total">—</div>
+          <span class="result-hero-badge badge-success">Incl. contingency</span>
+        </div>
+        <div class="result-rows">
+        <div class="result-row"><span class="result-label">Line-item subtotal</span><span class="result-value" id="rh-r-subtotal">—</span></div>
+        <div class="result-row"><span class="result-label">Contingency buffer</span><span class="result-value" id="rh-r-buffer">—</span></div>
+        <div class="result-row"><span class="result-label">Cost per sq ft</span><span class="result-value" id="rh-r-persqft">—</span></div>
+        </div>
+        <p class="result-note">Drop the total straight into the <strong>Rehab budget</strong> field on the <a href="../brrrr/" style="color:var(--accent-strong);font-weight:600;">BRRRR</a> or <a href="../flip/" style="color:var(--accent-strong);font-weight:600;">Fix &amp; Flip</a> calculator.</p>
+      </div>
+    <aside class="resources">
+      <div class="resources-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 4.5V22"/></svg> Resources &amp; tools</div>
+      <p class="resources-sub">Price materials and find pros.</p>
+      <div class="resources-list">
+        <a href="#" rel="sponsored noopener" target="_blank" data-analytics-event="Affiliate Click">Find vetted contractors (partner)</a>
+        <a href="https://www.homeadvisor.com/cost/" rel="noopener" target="_blank" data-analytics-event="Resource Click">HomeAdvisor — true renovation costs</a>
+        <a href="../flip/" rel="noopener" target="_blank" data-analytics-event="Cross Tool Click">Run the flip numbers → Fix & Flip</a>
+      </div>
+      <p class="resources-disclaimer">Estimates only — not financial advice. Some links may be affiliate or sponsored. Verify all figures with your lender, accountant, and contractor.</p>
+    </aside>
+    </div>
+  </div></div></section>
+  <section class="section-tight">
+    <div class="content-wrapper">
+      <span class="section-eyebrow">Transparent math</span>
+      <h2 class="section-lead-title">How the formulas work</h2>
+      <div class="formula-grid">
+      <div class="formula-card">
+        <div class="formula-step">① Line-item subtotal</div>
+        <code class="formula-eq">Sum of every cost field</code>
+        <p class="formula-desc">Your raw estimate across all areas.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-step">② Contingency buffer</div>
+        <code class="formula-eq">Subtotal × (Contingency% / 100)</code>
+        <p class="formula-desc">Padding for the surprises every rehab has.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-step">③ Total rehab budget</div>
+        <code class="formula-eq">Subtotal + Contingency</code>
+        <p class="formula-desc">The number to use in your deal analysis.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-step">④ Cost per sq ft</div>
+        <code class="formula-eq">Total / Property size</code>
+        <p class="formula-desc">Sanity-check against comparable rehabs.</p>
+      </div>
+      </div>
+    </div>
+  </section>
+  <section class="section-tight">
+    <div class="content-wrapper">
+      <span class="section-eyebrow">More tools</span>
+      <h2 class="section-lead-title">Keep analyzing</h2>
+      <div class="tool-grid mt-6">
+        <a class="tool-card" href="../brrrr/" data-analytics-event="More Tool Click">
+          <span class="tool-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>
+          <div class="tool-card-title">BRRRR Calculator</div>
+          <p class="tool-card-desc">Buy · Rehab · Rent · Refinance · Repeat</p>
+          <span class="tool-card-cta">Open tool</span>
+        </a>
+        <a class="tool-card" href="../rental/" data-analytics-event="More Tool Click">
+          <span class="tool-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 3 5-7"/></svg></span>
+          <div class="tool-card-title">Rental Cash Flow</div>
+          <p class="tool-card-desc">Buy-and-hold cash flow & cap rate</p>
+          <span class="tool-card-cta">Open tool</span>
+        </a>
+        <a class="tool-card" href="../flip/" data-analytics-event="More Tool Click">
+          <span class="tool-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5C10.5 7.5 9.5 8.4 9.5 9.6c0 2.6 5 1.4 5 4 0 1.2-1 2.1-2.5 2.1A2.7 2.7 0 0 1 9.5 14"/><path d="M12 6v1.5M12 16v1.5"/></svg></span>
+          <div class="tool-card-title">Fix & Flip Calculator</div>
+          <p class="tool-card-desc">70% rule, profit & ROI on flips</p>
+          <span class="tool-card-cta">Open tool</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="site-footer-brand"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="currentColor" opacity="0.14"/><path d="M9 22 L20 12 L31 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20.5 V30 H28 V20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> REI Toolkit</div>
+          <p class="site-footer-disclaimer">Free calculators for real estate investors. Estimates only — not financial, legal, or tax advice. Always confirm figures with your lender, accountant, and contractor. Some outbound links may be affiliate or sponsored.</p>
+        </div>
+        <div class="footer-links">
+          <span class="footer-links-title">Calculators</span>
+        <a href="../brrrr/">BRRRR Calculator</a>
+        <a href="../rental/">Rental Cash Flow</a>
+        <a href="../flip/">Fix & Flip Calculator</a>
+        <a href="../mortgage/">Mortgage & Refi</a>
+        <a href="../rehab/">Rehab Cost Estimator</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/site.js" defer></script>
+  <script src="rehab.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mortgage & Refi — REI Toolkit</title>
+  <meta name="description" content="Free mortgage & refinance calculator: monthly payment, total interest, extra-payment payoff, and refi break-even." />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/site.css" />
+  <script defer data-domain="rei-toolkit.example.com" src="https://plausible.io/js/script.tagged-events.js"></script>
+  <script>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>
+</head>
+<body>
+  <header class="header">
+    <a class="header-brand" href="../" aria-label="REI Toolkit home">
+      <svg class="header-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="currentColor" opacity="0.12"/><path d="M9 22 L20 12 L31 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20.5 V30 H28 V20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 30 V24 H23 V30" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <div>
+        <div class="header-title">REI Toolkit</div>
+        <div class="header-subtitle">Mortgage & Refi</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Calculators">
+        <a href="../brrrr/">BRRRR</a>
+        <a href="../rental/">Cash Flow</a>
+        <a href="../flip/">Fix &amp; Flip</a>
+        <a href="../mortgage/" aria-current="page">Mortgage</a>
+        <a href="../rehab/">Rehab</a>
+      </nav>
+      <button class="theme-toggle" data-theme-toggle aria-label="Toggle dark / light mode" title="Toggle theme"></button>
+      <button class="nav-toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Calculators">
+    <a href="../">Home</a>
+    <a href="../brrrr/">BRRRR Calculator</a>
+    <a href="../rental/">Rental Cash Flow</a>
+    <a href="../flip/">Fix & Flip Calculator</a>
+    <a href="../mortgage/" aria-current="page">Mortgage & Refi</a>
+    <a href="../rehab/">Rehab Cost Estimator</a>
+  </nav>
+  <section class="hero">
+    <div class="content-wrapper hero-inner">
+      <span class="section-eyebrow">Loan &amp; refinance analyzer</span>
+      <h1>What's the real<br>cost of this loan?</h1>
+      <p class="hero-lede">Get your <strong>monthly payment</strong>, <strong>total interest</strong>, and the impact of extra payments — plus a <strong>refinance break-even</strong> check to see if a refi is worth it.</p>
+      <div class="hero-stats">
+        <div><div class="hero-stat-num">P&I + extra</div><div class="hero-stat-label">Amortization built in</div></div>
+        <div><div class="hero-stat-num">Refi check</div><div class="hero-stat-label">Break-even months</div></div>
+        <div><div class="hero-stat-num">Instant</div><div class="hero-stat-label">No signup</div></div>
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="content-wrapper"><div class="calc-layout">
+    <form id="calc-form" class="card calc-input-col" novalidate>
+      <div class="field-card">
+        <div class="panel-head"><div class="panel-title"><span class="panel-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Loan</div><span class="panel-step">Step 1 of 2</span></div>
+        <div class="field-grid">
+      <div class="field">
+        <label for="mt-amount">Loan amount</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="mt-amount" value="250000" inputmode="decimal" /></div>
+        <span class="field-hint">Principal you're borrowing.</span>
+        <span class="field-error" id="mt-amount-error"></span>
+      </div>
+      <div class="field">
+        <label for="mt-rate">Interest rate</label>
+        <div class="input-wrap has-suffix"><input type="number" id="mt-rate" value="6.75" inputmode="decimal" step="0.01" /><span class="input-suffix">%</span></div>
+        <span class="field-hint">Annual rate (APR).</span>
+        <span class="field-error" id="mt-rate-error"></span>
+      </div>
+      <div class="field">
+        <label for="mt-term">Loan term</label>
+        <div class="input-wrap has-suffix"><input type="number" id="mt-term" value="30" inputmode="decimal" /><span class="input-suffix">yrs</span></div>
+        <span class="field-hint">Length of the loan in years.</span>
+        <span class="field-error" id="mt-term-error"></span>
+      </div>
+      <div class="field">
+        <label for="mt-extra">Extra payment / mo</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="mt-extra" value="0" inputmode="decimal" /></div>
+        <span class="field-hint">Optional extra toward principal.</span>
+        <span class="field-error" id="mt-extra-error"></span>
+      </div>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="panel-head"><div class="panel-title"><span class="panel-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></svg></span>Refinance check</div><span class="panel-step">Optional</span></div>
+        <div class="field-grid">
+      <div class="field">
+        <label for="mt-newrate">New refi rate</label>
+        <div class="input-wrap has-suffix"><input type="number" id="mt-newrate" value="5.75" inputmode="decimal" step="0.01" /><span class="input-suffix">%</span></div>
+        <span class="field-hint">Rate you'd refinance into.</span>
+        <span class="field-error" id="mt-newrate-error"></span>
+      </div>
+      <div class="field">
+        <label for="mt-refcost">Refi closing costs</label>
+        <div class="input-wrap has-prefix"><span class="input-prefix">$</span><input type="number" id="mt-refcost" value="4500" inputmode="decimal" /></div>
+        <span class="field-hint">Cost to do the refinance.</span>
+        <span class="field-error" id="mt-refcost-error"></span>
+      </div>
+        </div>
+      </div>
+      <div class="calc-actions">
+        <button type="submit" class="btn btn-primary btn-block">Recalculate</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset">Reset</button>
+      </div>
+    </form>
+    <div class="calc-summary-col">
+      <div class="card summary">
+        <div class="summary-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></svg> Loan summary</div>
+        <div class="result-hero">
+          <div class="result-hero-label">Monthly payment (P&amp;I)</div>
+          <div class="result-hero-value" id="mt-r-payment">—</div>
+          <span class="result-hero-badge badge-success">Principal &amp; interest</span>
+        </div>
+        <div class="result-rows">
+        <div class="result-row"><span class="result-label">Total of all payments</span><span class="result-value" id="mt-r-total">—</span></div>
+        <div class="result-row"><span class="result-label">Total interest paid</span><span class="result-value" id="mt-r-interest">—</span></div>
+          <div class="result-row subhead"><span class="result-label">Extra payments</span><span></span></div>
+        <div class="result-row"><span class="result-label">Payoff with extra</span><span class="result-value" id="mt-r-payoff">—</span></div>
+        <div class="result-row"><span class="result-label">Interest saved</span><span class="result-value" id="mt-r-saved">—</span></div>
+          <div class="result-row subhead"><span class="result-label">Refinance check</span><span></span></div>
+        <div class="result-row"><span class="result-label">New monthly payment</span><span class="result-value" id="mt-r-newpayment">—</span></div>
+        <div class="result-row"><span class="result-label">Monthly savings</span><span class="result-value" id="mt-r-monthsave">—</span></div>
+        <div class="result-row"><span class="result-label">Months to break even</span><span class="result-value" id="mt-r-breakeven">—</span></div>
+        </div>
+      </div>
+    <aside class="resources">
+      <div class="resources-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 4.5V22"/></svg> Resources &amp; tools</div>
+      <p class="resources-sub">Lock the right rate.</p>
+      <div class="resources-list">
+        <a href="#" rel="sponsored noopener" target="_blank" data-analytics-event="Affiliate Click">Compare mortgage &amp; refi rates (partner)</a>
+        <a href="https://www.consumerfinance.gov/owning-a-home/" rel="noopener" target="_blank" data-analytics-event="Resource Click">CFPB — owning a home guide</a>
+        <a href="../rental/" rel="noopener" target="_blank" data-analytics-event="Cross Tool Click">Will the property cash flow? → Rental calculator</a>
+      </div>
+      <p class="resources-disclaimer">Estimates only — not financial advice. Some links may be affiliate or sponsored. Verify all figures with your lender, accountant, and contractor.</p>
+    </aside>
+    </div>
+  </div></div></section>
+  <section class="section-tight">
+    <div class="content-wrapper">
+      <span class="section-eyebrow">Transparent math</span>
+      <h2 class="section-lead-title">How the formulas work</h2>
+      <div class="formula-grid">
+      <div class="formula-card">
+        <div class="formula-step">① Monthly payment</div>
+        <code class="formula-eq">P·r(1+r)ⁿ / ((1+r)ⁿ−1)</code>
+        <p class="formula-desc">Standard amortized P&I payment.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-step">② Total interest</div>
+        <code class="formula-eq">(Payment × n) − Principal</code>
+        <p class="formula-desc">Lifetime cost of borrowing.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-step">③ Payoff with extra</div>
+        <code class="formula-eq">Amortize with extra principal</code>
+        <p class="formula-desc">Months to zero with extra payments.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-step">④ Interest saved</div>
+        <code class="formula-eq">Baseline interest − extra-pay interest</code>
+        <p class="formula-desc">What the extra payments save you.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-step">⑤ Refi savings</div>
+        <code class="formula-eq">Old payment − New payment</code>
+        <p class="formula-desc">Monthly reduction from refinancing.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-step">⑥ Break-even</div>
+        <code class="formula-eq">Refi cost / Monthly savings</code>
+        <p class="formula-desc">Months to recoup the closing cost.</p>
+      </div>
+      </div>
+    </div>
+  </section>
+  <section class="section-tight">
+    <div class="content-wrapper">
+      <span class="section-eyebrow">More tools</span>
+      <h2 class="section-lead-title">Keep analyzing</h2>
+      <div class="tool-grid mt-6">
+        <a class="tool-card" href="../brrrr/" data-analytics-event="More Tool Click">
+          <span class="tool-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>
+          <div class="tool-card-title">BRRRR Calculator</div>
+          <p class="tool-card-desc">Buy · Rehab · Rent · Refinance · Repeat</p>
+          <span class="tool-card-cta">Open tool</span>
+        </a>
+        <a class="tool-card" href="../rental/" data-analytics-event="More Tool Click">
+          <span class="tool-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 3 5-7"/></svg></span>
+          <div class="tool-card-title">Rental Cash Flow</div>
+          <p class="tool-card-desc">Buy-and-hold cash flow & cap rate</p>
+          <span class="tool-card-cta">Open tool</span>
+        </a>
+        <a class="tool-card" href="../flip/" data-analytics-event="More Tool Click">
+          <span class="tool-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5C10.5 7.5 9.5 8.4 9.5 9.6c0 2.6 5 1.4 5 4 0 1.2-1 2.1-2.5 2.1A2.7 2.7 0 0 1 9.5 14"/><path d="M12 6v1.5M12 16v1.5"/></svg></span>
+          <div class="tool-card-title">Fix & Flip Calculator</div>
+          <p class="tool-card-desc">70% rule, profit & ROI on flips</p>
+          <span class="tool-card-cta">Open tool</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="site-footer-brand"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="currentColor" opacity="0.14"/><path d="M9 22 L20 12 L31 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20.5 V30 H28 V20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> REI Toolkit</div>
+          <p class="site-footer-disclaimer">Free calculators for real estate investors. Estimates only — not financial, legal, or tax advice. Always confirm figures with your lender, accountant, and contractor. Some outbound links may be affiliate or sponsored.</p>
+        </div>
+        <div class="footer-links">
+          <span class="footer-links-title">Calculators</span>
+        <a href="../brrrr/">BRRRR Calculator</a>
+        <a href="../rental/">Rental Cash Flow</a>
+        <a href="../flip/">Fix & Flip Calculator</a>
+        <a href="../mortgage/">Mortgage & Refi</a>
+        <a href="../rehab/">Rehab Cost Estimator</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/site.js" defer></script>
+  <script src="mortgage.js" defer></script>
+</body>
+</html>
